@@ -599,23 +599,8 @@
     renderMilestonesView(dailyMap);
   }
 
-  function renderHeader(dailyMap) {
+  function renderHeader() {
     document.getElementById('header-date').textContent = formatHeaderDate(getEffectiveDate());
-    const { activeThisWeek } = getWeeklyConsistency(dailyMap);
-    const pill = document.getElementById('header-streak-pill');
-    const flame = pill.querySelector('.streak-flame');
-    const text = document.getElementById('header-streak-text');
-    if (state.pauseMode) {
-      pill.classList.add('is-paused');
-      flame.textContent = '⏸️';
-      text.textContent = 'Pausiert';
-      pill.title = 'Urlaubs-/Krankheitsmodus aktiv – Wochen-Serie geschützt';
-    } else {
-      pill.classList.remove('is-paused');
-      flame.textContent = '🔥';
-      text.textContent = `${activeThisWeek}/${state.weeklyGoalDays} Woche`;
-      pill.title = 'Aktive Tage diese Woche';
-    }
   }
 
   function renderTodayView(dailyMap) {
@@ -806,8 +791,8 @@
     // 1. Weekly Consistency
     const { days, activeThisWeek, streakWeeks } = getWeeklyConsistency(dailyMap);
     document.getElementById('week-consistency-subtitle').textContent = state.pauseMode
-      ? `⏸️ Serie pausiert · ${activeThisWeek} von ${state.weeklyGoalDays} Tagen diese Woche`
-      : `${activeThisWeek} von ${state.weeklyGoalDays} aktiven Tagen diese Woche`;
+      ? `⏸️ Serie pausiert · ${activeThisWeek} von ${state.weeklyGoalDays} Tagen (Mo–So)`
+      : `${activeThisWeek} von ${state.weeklyGoalDays} aktiven Tagen (Mo–So)`;
     document.getElementById('weeks-streak-count').textContent = streakWeeks;
 
     document.getElementById('week-days-row').innerHTML = days.map((d) => `
