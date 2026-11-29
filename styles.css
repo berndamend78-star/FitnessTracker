@@ -620,13 +620,55 @@ html, body {
   padding: 8px 4px;
   border-radius: 12px;
   background: var(--surface-elevated);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
+  font-family: inherit;
   font-size: 0.74rem;
+  font-weight: 600;
   color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.week-day-pill:active {
+  transform: scale(0.95);
 }
 
 .week-day-pill.is-today {
   border-color: var(--accent);
+}
+
+.week-day-pill.is-selected {
+  border-color: var(--text);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.week-day-detail {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.week-day-detail.hidden {
+  display: none;
+}
+
+.week-day-detail-date {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.week-day-detail-chip {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .week-day-dot {

@@ -158,6 +158,7 @@
   let state = loadState();
   let activeTab = 'today';
   let historyFilter = state.exercises.find((e) => !e.archived)?.id || state.exercises[0]?.id || 'pushups';
+  let selectedWeekDayKey = null;
   let customModalExerciseId = null;
   let editingExerciseId = null;
   let selectedColorKey = 'blue';
@@ -795,12 +796,52 @@
       : `${activeThisWeek} von ${state.weeklyGoalDays} aktiven Tagen (Mo–So)`;
     document.getElementById('weeks-streak-count').textContent = streakWeeks;
 
-    document.getElementById('week-days-row').innerHTML = days.map((d) => `
-      <div class="week-day-pill ${d.active ? 'is-active' : ''} ${d.isToday ? 'is-today' : ''}">
+    const weekRow = document.getElementById('week-days-row');
+    weekRow.innerHTML = days.map((d) => `
+      <button type="button" class="week-day-pill ${d.active ? 'is-active' : ''} ${d.isToday ? 'is-today' : ''} ${d.key === selectedWeekDayKey ? 'is-selected' : ''}" data-week-day="${d.key}" data-week-label="${d.label}">
         <span>${d.label}</span>
         <div class="week-day-dot">${d.active ? '✓' : ''}</div>
-      </div>
+      </button>
     `).join('');
+
+    const detailEl = document.getElementById('week-day-detail');
+    const renderSelectedDayDetail = () => {
+      if (!selectedWeekDayKey) {
+        detailEl.classList.add('hidden');
+        detailEl.innerHTML = '';
+        return;
+      }
+      const dayObj = days.find((d) => d.key === selectedWeekDayKey);
+      if (!dayObj) {
+        detailEl.classList.add('hidden');
+        return;
+      }
+      const dayData = dailyMap[selectedWeekDayKey] || {};
+      const parts = state.exercises
+        .filter((ex) => (dayData[ex.id] || 0) > 0)
+        .map((ex) => {
+          const c = getExColors(ex);
+          return `<span class="week-day-detail-chip" style="color: ${c.color};">${formatUnit(ex, dayData[ex.id], true)} ${escapeHtml(ex.name)}</span>`;
+        });
+
+      const headerTxt = `<span class="week-day-detail-date">${dayObj.label}, ${formatShortDate(dayObj.key)}:</span>`;
+      detailEl.innerHTML = parts.length > 0
+        ? `${headerTxt} ${parts.join(' · ')}`
+        : `${headerTxt} <span>Ruhetag (keine Sets erfasst)</span>`;
+      detailEl.classList.remove('hidden');
+    };
+
+    weekRow.querySelectorAll('[data-week-day]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.weekDay;
+        selectedWeekDayKey = selectedWeekDayKey === key ? null : key;
+        weekRow.querySelectorAll('[data-week-day]').forEach((b) => {
+          b.classList.toggle('is-selected', b.dataset.weekDay === selectedWeekDayKey);
+        });
+        renderSelectedDayDetail();
+      });
+    });
+    renderSelectedDayDetail();
 
     // 2. Dynamic Filter Pills (visible exercises + archived exercises with entries)
     const historyExercises = state.exercises.filter((ex) => {
