@@ -1143,20 +1143,79 @@ html, body {
 }
 
 .ms-badge {
-  padding: 5px 10px;
+  padding: 6px 11px;
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-family: inherit;
+  font-size: 0.78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--surface-elevated);
   color: var(--text-dim);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ms-badge:active {
+  transform: scale(0.95);
 }
 
 .ms-badge.unlocked {
   background: var(--ex-soft);
   color: var(--ex-color);
   border-color: color-mix(in srgb, var(--ex-color) 45%, transparent);
+}
+
+.ms-badge.is-selected {
+  background: var(--ex-color);
+  color: #ffffff;
+  border-color: var(--ex-color);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ex-color) 32%, transparent);
+}
+
+.ms-compare-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ex-soft);
+  border: 1.5px solid var(--ex-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: fadeIn 0.18s ease;
+}
+
+.ms-compare-box.hidden {
+  display: none;
+}
+
+.ms-compare-icon {
+  font-size: 2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ms-compare-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-compare-headline {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ms-compare-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ms-compare-note {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-top: 4px;
 }
 
 .landmark-badge {

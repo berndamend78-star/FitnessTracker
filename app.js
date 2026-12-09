@@ -84,73 +84,150 @@
     }
   ];
 
+  // Rich background comparison database (~45–50 entries per exercise for accurate matches at any weight/height/milestone)
   const COMPARISONS = {
     pushups: {
-      emoji: '🏋️',
-      title: 'Weggedrücktes Gewicht',
-      subtitle: '50 kg pro Liegestütz',
-      factor: 50,
       formatValue: (kg) => kg >= 1000
         ? `${(kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} t`
         : `${formatNumber(kg)} kg`,
-      maxReachedText: '🏆 Du hast ein ganzes Fährschiff (1.000 t) weggedrückt!',
-      landmarks: [
-        { name: 'Kleinwagen', icon: '🚗', value: 1500 },
-        { name: 'Elefant', icon: '🐘', value: 5000 },
-        { name: 'Linienbus', icon: '🚌', value: 12000 },
-        { name: 'Feuerwehr', icon: '🚒', value: 25000 },
-        { name: 'Sattelzug', icon: '🚛', value: 40000 },
-        { name: 'Kampfpanzer', icon: '🛡️', value: 65000 },
-        { name: 'ICE-Triebkopf', icon: '🚆', value: 100000 },
-        { name: 'Blauwal', icon: '🐋', value: 150000 },
-        { name: 'Güterzug-Lok', icon: '🚂', value: 250000 },
-        { name: 'ISS Station', icon: '🛰️', value: 420000 },
-        { name: 'Airbus A380', icon: '✈️', value: 560000 },
-        { name: 'Fährschiff', icon: '🛳️', value: 1000000 }
+      items: [
+        { name: 'einem vollen Reisekoffer', icon: '🧳', value: 23 },
+        { name: 'einem großen Sack Zement', icon: '🧱', value: 40 },
+        { name: 'einer Waschmaschine', icon: '🧺', value: 70 },
+        { name: 'einem ausgewachsenen Panda', icon: '🐼', value: 110 },
+        { name: 'einem Konzert-Klavier', icon: '🎹', value: 180 },
+        { name: 'einem Grizzlybär', icon: '🐻', value: 250 },
+        { name: 'einem Motorrad (Tourer)', icon: '🏍️', value: 330 },
+        { name: 'einem Konzertflügel', icon: '🎹', value: 500 },
+        { name: 'einem Reitpferd', icon: '🐎', value: 650 },
+        { name: 'einem Eisbär', icon: '🐻‍❄️', value: 800 },
+        { name: 'einem Smart Fortwo', icon: '🚗', value: 950 },
+        { name: 'einer ausgewachsenen Giraffe', icon: '🦒', value: 1200 },
+        { name: 'einem Kleinwagen (VW Golf)', icon: '🚗', value: 1500 },
+        { name: 'einem SUV / Familienvan', icon: '🚙', value: 2100 },
+        { name: 'einem Breitmaulnashorn', icon: '🦏', value: 2600 },
+        { name: 'einem Nilpferd', icon: '🦛', value: 3200 },
+        { name: 'einem Wohnmobil', icon: '🚐', value: 3800 },
+        { name: 'einem Afrikanischen Elefanten', icon: '🐘', value: 5000 },
+        { name: 'einem Orca (Schwertwal)', icon: '🐋', value: 6000 },
+        { name: 'einem Traktor', icon: '🚜', value: 7500 },
+        { name: 'einem T-Rex', icon: '🦖', value: 9000 },
+        { name: 'einem Linienbus', icon: '🚌', value: 12000 },
+        { name: 'einem Müllwagen', icon: '🚛', value: 16000 },
+        { name: 'einem Reisebus', icon: '🚌', value: 20000 },
+        { name: 'einem Feuerwehr-Löschzug', icon: '🚒', value: 25000 },
+        { name: 'einem voll beladenen Betonmischer', icon: '🚛', value: 32000 },
+        { name: 'einem 40-Tonner Sattelzug', icon: '🚛', value: 40000 },
+        { name: 'einem Buckelwal', icon: '🐋', value: 45000 },
+        { name: 'einem Straßenbahn-Waggon', icon: '🚊', value: 55000 },
+        { name: 'einem Kampfpanzer', icon: '🛡️', value: 65000 },
+        { name: 'einem Airbus A320', icon: '✈️', value: 78000 },
+        { name: 'einer Elektrolokomotive', icon: '🚂', value: 90000 },
+        { name: 'einem ICE-Triebkopf', icon: '🚆', value: 110000 },
+        { name: 'einem ausgewachsenen Blauwal', icon: '🐋', value: 150000 },
+        { name: 'einer Boeing 787 Dreamliner', icon: '✈️', value: 225000 },
+        { name: 'einer schweren Güterzug-Lok', icon: '🚂', value: 270000 },
+        { name: 'einem ganzen ICE-Halbzug', icon: '🚅', value: 350000 },
+        { name: 'der Raumstation ISS', icon: '🛰️', value: 420000 },
+        { name: 'einem Airbus A380 (voll beladen)', icon: '✈️', value: 560000 },
+        { name: 'einem ICE-Vollzug (12 Wagen)', icon: '🚅', value: 700000 },
+        { name: 'einem kleinen Fährschiff', icon: '🛳️', value: 1000000 },
+        { name: 'einem U-Boot (Klasse 212A)', icon: '⚓', value: 1500000 },
+        { name: 'einer Saturn-V-Mondrakete', icon: '🚀', value: 3000000 }
       ]
     },
     pullups: {
-      emoji: '🏔️',
-      title: 'Klimmzug-Höhenmeter',
-      subtitle: '0,5 m pro Klimmzug erklommen',
-      factor: 0.5,
       formatValue: (m) => `${Number(m.toFixed(1)).toLocaleString('de-DE')} m`,
-      maxReachedText: '🏆 Du hast den Mount Everest (8.849 m) erklommen!',
-      landmarks: [
-        { name: 'Brandenburger Tor', icon: '🏛️', value: 26 },
-        { name: 'Freiheitsstatue', icon: '🗽', value: 93 },
-        { name: 'Kölner Dom', icon: '⛪', value: 157 },
-        { name: 'Eiffelturm', icon: '🗼', value: 330 },
-        { name: 'Burj Khalifa', icon: '🏢', value: 828 },
-        { name: 'Brocken', icon: '⛰️', value: 1141 },
-        { name: 'Zugspitze', icon: '🏔️', value: 2962 },
-        { name: 'Mount Fuji', icon: '🗻', value: 3776 },
-        { name: 'Mont Blanc', icon: '🏔️', value: 4808 },
-        { name: 'Kilimandscharo', icon: '🌋', value: 5895 },
-        { name: 'Aconcagua', icon: '⛰️', value: 6961 },
-        { name: 'Mount Everest', icon: '🏔️', value: 8849 }
+      items: [
+        { name: 'einer Zimmertür', icon: '🚪', value: 2 },
+        { name: 'einem Basketballkorb', icon: '🏀', value: 3.1 },
+        { name: 'einem Doppeldeckerbus', icon: '🚌', value: 4.4 },
+        { name: 'einer ausgewachsenen Giraffe', icon: '🦒', value: 5.5 },
+        { name: 'einem 2-stöckigen Haus', icon: '🏡', value: 8 },
+        { name: 'einem 10-Meter-Sprungturm', icon: '🏊', value: 10 },
+        { name: 'einem Einfamilienhaus-First', icon: '🏠', value: 12 },
+        { name: 'einer ausgewachsenen Eiche', icon: '🌳', value: 18 },
+        { name: 'einer 6-stöckigen Fassade', icon: '🏢', value: 22 },
+        { name: 'dem Brandenburger Tor', icon: '🏛️', value: 26 },
+        { name: 'der Christusstatue in Rio', icon: '🗿', value: 38 },
+        { name: 'dem Arc de Triomphe in Paris', icon: '🏛️', value: 50 },
+        { name: 'dem Schiefen Turm von Pisa', icon: '🗼', value: 56 },
+        { name: 'der Siegessäule in Berlin', icon: '🏛️', value: 67 },
+        { name: 'der Freiheitsstatue in New York', icon: '🗽', value: 93 },
+        { name: 'dem Big Ben in London', icon: '🕰️', value: 96 },
+        { name: 'einem modernen Windrad', icon: '🌬️', value: 120 },
+        { name: 'der Cheops-Pyramide', icon: '🔺', value: 139 },
+        { name: 'dem Kölner Dom', icon: '⛪', value: 157 },
+        { name: 'dem Ulmer Münster', icon: '⛪', value: 162 },
+        { name: 'der Golden Gate Bridge (Pylon)', icon: '🌉', value: 227 },
+        { name: 'dem Commerzbank Tower Frankfurt', icon: '🏙️', value: 259 },
+        { name: 'dem Eiffelturm in Paris', icon: '🗼', value: 330 },
+        { name: 'dem Berliner Fernsehturm', icon: '📡', value: 368 },
+        { name: 'dem Empire State Building', icon: '🏙️', value: 443 },
+        { name: 'den Petronas Towers', icon: '🏙️', value: 452 },
+        { name: 'dem Taipei 101', icon: '🏯', value: 508 },
+        { name: 'dem One World Trade Center', icon: '🏙️', value: 541 },
+        { name: 'dem Shanghai Tower', icon: '🏙️', value: 632 },
+        { name: 'dem Burj Khalifa in Dubai', icon: '🏢', value: 828 },
+        { name: 'dem höchsten Wasserfall (Salto Ángel)', icon: '💧', value: 979 },
+        { name: 'dem Brocken im Harz', icon: '⛰️', value: 1141 },
+        { name: 'dem Feldberg im Schwarzwald', icon: '🌲', value: 1493 },
+        { name: 'dem Säntis in der Schweiz', icon: '⛰️', value: 2502 },
+        { name: 'dem Watzmann', icon: '🏔️', value: 2713 },
+        { name: 'der Zugspitze', icon: '🏔️', value: 2962 },
+        { name: 'dem Ätna auf Sizilien', icon: '🌋', value: 3357 },
+        { name: 'dem Mount Fuji in Japan', icon: '🗻', value: 3776 },
+        { name: 'dem Großglockner', icon: '🏔️', value: 3798 },
+        { name: 'dem Matterhorn', icon: '🏔️', value: 4478 },
+        { name: 'dem Mont Blanc', icon: '🏔️', value: 4808 },
+        { name: 'dem Kilimandscharo', icon: '🌋', value: 5895 },
+        { name: 'dem Denali in Alaska', icon: '🏔️', value: 6190 },
+        { name: 'dem Aconcagua in den Anden', icon: '⛰️', value: 6961 },
+        { name: 'dem K2', icon: '🏔️', value: 8611 },
+        { name: 'dem Mount Everest', icon: '🏔️', value: 8849 },
+        { name: 'der Reiseflughöhe eines Jets', icon: '✈️', value: 10500 }
       ]
     },
     squats: {
-      emoji: '🪜',
-      title: 'Bezwungene Treppenstufen',
-      subtitle: '3 Stufen pro Kniebeuge',
-      factor: 3,
       formatValue: (steps) => `${formatNumber(steps)} Stufen`,
-      maxReachedText: '🏆 Du hast den Mount Everest in Stufen bezwungen!',
-      landmarks: [
-        { name: 'Leuchtturm', icon: '🚨', value: 150 },
-        { name: 'Kölner Dom', icon: '⛪', value: 533 },
-        { name: 'Fernsehturm', icon: '📡', value: 986 },
-        { name: 'Eiffelturm', icon: '🗼', value: 1665 },
-        { name: 'Burj Khalifa', icon: '🏢', value: 2909 },
-        { name: 'Taipei 101', icon: '🏯', value: 4000 },
-        { name: 'Brocken', icon: '⛰️', value: 6300 },
-        { name: 'Niesen-Treppe', icon: '🪜', value: 11674 },
-        { name: 'Zugspitze', icon: '🏔️', value: 16500 },
-        { name: 'Chin. Mauer', icon: '🧱', value: 25000 },
-        { name: 'Mont Blanc', icon: '🗻', value: 35000 },
-        { name: 'Mount Everest', icon: '🏔️', value: 50000 }
+      items: [
+        { name: 'einem Stockwerk', icon: '🪜', value: 16 },
+        { name: 'einem 2-stöckigen Haus', icon: '🏡', value: 32 },
+        { name: 'einem 4-stöckigen Altbau', icon: '🏠', value: 65 },
+        { name: 'einem 6-stöckigen Wohnhaus', icon: '🏢', value: 100 },
+        { name: 'einem Küsten-Leuchtturm', icon: '🚨', value: 150 },
+        { name: 'dem Schiefen Turm von Pisa', icon: '🗼', value: 251 },
+        { name: 'der Siegessäule in Berlin', icon: '🏛️', value: 285 },
+        { name: 'dem Big Ben in London', icon: '🕰️', value: 334 },
+        { name: 'der Freiheitsstatue bis zur Krone', icon: '🗽', value: 354 },
+        { name: 'dem Michel in Hamburg', icon: '⛪', value: 452 },
+        { name: 'dem Kölner Dom-Turm', icon: '⛪', value: 533 },
+        { name: 'dem Petersdom in Rom (Kuppel)', icon: '⛪', value: 551 },
+        { name: 'dem Ulmer Münster (höchster Kirchturm)', icon: '⛪', value: 768 },
+        { name: 'dem Berliner Fernsehturm', icon: '📡', value: 986 },
+        { name: 'dem Main Tower in Frankfurt', icon: '🏙️', value: 1090 },
+        { name: 'dem Chrysler Building', icon: '🏙️', value: 1300 },
+        { name: 'dem Empire State Building', icon: '🏙️', value: 1576 },
+        { name: 'dem Eiffelturm komplett zu Fuß', icon: '🗼', value: 1665 },
+        { name: 'dem CN Tower in Toronto', icon: '🗼', value: 1776 },
+        { name: 'dem Taipei 101 (bis Spitze)', icon: '🏯', value: 2046 },
+        { name: 'dem One World Trade Center', icon: '🏙️', value: 2226 },
+        { name: 'dem Burj Khalifa in Dubai', icon: '🏢', value: 2909 },
+        { name: 'den Haiku Stairs auf Hawaii', icon: '🌴', value: 3922 },
+        { name: 'einer Bergwanderung (1.000 Höhenmeter)', icon: '🥾', value: 5500 },
+        { name: 'dem Brocken in Treppenstufen', icon: '⛰️', value: 6300 },
+        { name: 'dem Feldberg in Treppenstufen', icon: '🌲', value: 8300 },
+        { name: 'der Niesen-Treppe (längste Treppe der Welt)', icon: '🪜', value: 11674 },
+        { name: 'dem Watzmann in Stufen', icon: '🏔️', value: 15000 },
+        { name: 'der Zugspitze in Treppenstufen', icon: '🏔️', value: 16500 },
+        { name: 'dem Mount Fuji in Stufen', icon: '🗻', value: 21000 },
+        { name: 'einer Etappe der Chinesischen Mauer', icon: '🧱', value: 25000 },
+        { name: 'dem Mont Blanc in Stufen', icon: '🏔️', value: 27000 },
+        { name: 'dem Kilimandscharo in Stufen', icon: '🌋', value: 33000 },
+        { name: 'dem Aconcagua in Stufen', icon: '⛰️', value: 39000 },
+        { name: 'dem Mount Everest in Treppenstufen', icon: '🏔️', value: 49200 },
+        { name: 'einem Flug auf Reiseflughöhe in Stufen', icon: '✈️', value: 60000 },
+        { name: 'dem zweifachen Mount Everest', icon: '🏆', value: 98000 }
       ]
     }
   };
@@ -178,6 +255,7 @@
   let historyFilter = state.exercises.find((e) => !e.archived)?.id || state.exercises[0]?.id || 'pushups';
   let selectedWeekOffset = 0; // 0 = current week, -1 = previous week, ...
   let selectedWeekDayKey = null;
+  let selectedMilestones = {}; // { pushups: 500 | 'current' }
   let customModalExerciseId = null;
   let editingExerciseId = null;
   let selectedColorKey = 'blue';
@@ -1169,70 +1247,59 @@
     return { factor: 1, subtitle: '' };
   }
 
+  function findClosestComparison(items, targetVal) {
+    if (!items || !items.length) return null;
+    if (targetVal <= 0) return items[0];
+    let best = items[0];
+    let bestDiff = Infinity;
+    const logTarget = Math.log(targetVal);
+    for (const item of items) {
+      const diff = Math.abs(Math.log(item.value) - logTarget);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = item;
+      }
+    }
+    return best;
+  }
+
+  function buildMilestoneCompareHtml(ex, repsCount, isCurrent, isUnlocked) {
+    const cfg = COMPARISONS[ex.id];
+    if (!cfg) {
+      return `
+        <div class="ms-compare-icon">🏆</div>
+        <div class="ms-compare-content">
+          <div class="ms-compare-headline">${isCurrent ? 'Aktueller Stand' : `Meilenstein ${formatUnit(ex, repsCount)}`}</div>
+          <div class="ms-compare-sub">${isUnlocked ? 'Bereits geschafft – stark!' : 'Noch vor dir – bleib dran!'}</div>
+        </div>
+      `;
+    }
+
+    const metrics = getComparisonMetrics(ex.id);
+    const rawVal = repsCount * metrics.factor;
+    const physVal = ex.id === 'pullups' ? +rawVal.toFixed(1) : Math.round(rawVal);
+    const match = findClosestComparison(cfg.items, physVal);
+    const labelPrefix = isCurrent
+      ? `Dein Stand (${formatNumber(repsCount)} ${ex.name})`
+      : `${isUnlocked ? '✓ ' : ''}${formatNumber(repsCount)} ${ex.name}`;
+
+    return `
+      <div class="ms-compare-icon">${match.icon}</div>
+      <div class="ms-compare-content">
+        <div class="ms-compare-headline">${labelPrefix} = ${cfg.formatValue(physVal)}</div>
+        <div class="ms-compare-sub">Entspricht ungefähr <strong>${match.name}</strong> (${cfg.formatValue(match.value)})</div>
+        <div class="ms-compare-note">Basis: ${metrics.subtitle}</div>
+      </div>
+    `;
+  }
+
   function renderMilestonesView(dailyMap) {
     const totals = {};
     for (const ex of state.exercises) {
       totals[ex.id] = getExerciseRecords(dailyMap, ex.id).total;
     }
 
-    // Tangible Comparisons for built-in exercises (if visible or has entries)
-    const comparisonsEl = document.getElementById('comparisons-list');
-    const compExercises = state.exercises.filter((ex) => COMPARISONS[ex.id] && (!ex.archived || totals[ex.id] > 0));
-
-    comparisonsEl.innerHTML = compExercises.map((ex) => {
-      const cfg = COMPARISONS[ex.id];
-      const metrics = getComparisonMetrics(ex.id);
-      const colors = getExColors(ex);
-      const rawVal = totals[ex.id] * metrics.factor;
-      const currentVal = ex.id === 'pullups' ? +rawVal.toFixed(1) : Math.round(rawVal);
-      const lastLandmark = cfg.landmarks[cfg.landmarks.length - 1];
-      const nextLandmark = cfg.landmarks.find((l) => currentVal < l.value) || lastLandmark;
-      const reachedLandmarks = cfg.landmarks.filter((l) => l.value <= currentVal);
-      const prevVal = reachedLandmarks.length ? reachedLandmarks[reachedLandmarks.length - 1].value : 0;
-
-      const pct = currentVal >= lastLandmark.value
-        ? 100
-        : Math.min(100, Math.round(((currentVal - prevVal) / (nextLandmark.value - prevVal)) * 100));
-
-      const remaining = ex.id === 'pullups'
-        ? +(nextLandmark.value - currentVal).toFixed(1)
-        : Math.max(0, Math.round(nextLandmark.value - currentVal));
-      const nextText = currentVal >= lastLandmark.value
-        ? cfg.maxReachedText
-        : `Nächstes Ziel: <strong>${nextLandmark.icon} ${nextLandmark.name}</strong> (${cfg.formatValue(nextLandmark.value)}) · noch ${cfg.formatValue(remaining)}`;
-
-      const unlockedCount = reachedLandmarks.length;
-      const landmarkBadgesHtml = cfg.landmarks.map((l) => {
-        const unlocked = currentVal >= l.value;
-        return `
-          <div class="trophy-badge ${unlocked ? 'unlocked' : 'locked'}" title="${l.name} (${cfg.formatValue(l.value)})">
-            ${unlocked ? '<span class="trophy-check">✓</span>' : ''}
-            <span class="trophy-icon">${l.icon}</span>
-            <span class="trophy-name">${l.name}</span>
-            <span class="trophy-val">${cfg.formatValue(l.value)}</span>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="card" style="--ex-color: ${colors.color}; --ex-soft: ${colors.soft}; --ex-border: ${colors.border}; background: ${colors.soft}; border: 1.5px solid ${colors.border}; border-left: 5px solid ${colors.color};">
-          <div class="card-header-row">
-            <div>
-              <h2 class="card-title">${cfg.emoji} ${cfg.title}</h2>
-              <p class="card-subtitle">${metrics.subtitle} · <strong>${unlockedCount}/${cfg.landmarks.length}</strong> Badges</p>
-            </div>
-            <span class="altitude-value" style="color: ${colors.color};">${cfg.formatValue(currentVal)}</span>
-          </div>
-          <div class="progress-bar-bg" style="margin-top: 10px;">
-            <div class="progress-bar-fill" style="width: ${pct}%; background: ${colors.color};"></div>
-          </div>
-          <div class="altitude-next">${nextText}</div>
-          <div class="trophy-grid">${landmarkBadgesHtml}</div>
-        </div>
-      `;
-    }).join('');
-
-    // Milestones per Exercise
+    // Milestones per Exercise (clean & interactive: tap any milestone to see personalized comparison)
     const milestoneExercises = state.exercises.filter((ex) => !ex.archived || totals[ex.id] > 0);
     const list = document.getElementById('milestones-list');
     list.innerHTML = milestoneExercises.map((ex) => {
@@ -1241,10 +1308,26 @@
       const tiers = getExMilestones(ex);
       const nextMs = tiers.find((m) => total < m) || tiers[tiers.length - 1];
       const pct = Math.min(100, Math.round((total / nextMs) * 100));
+      const selectedVal = selectedMilestones[ex.id];
+      const hasCompare = Boolean(COMPARISONS[ex.id]);
 
-      const badgesHtml = tiers.map((m) => `
-        <span class="ms-badge ${total >= m ? 'unlocked' : ''}">${total >= m ? '✓ ' : ''}${formatUnit(ex, m, true)}</span>
-      `).join('');
+      const currentChipHtml = hasCompare && total > 0
+        ? `<button type="button" class="ms-badge unlocked ${selectedVal === 'current' ? 'is-selected' : ''}" data-ms-ex="${ex.id}" data-ms-val="current">Aktuell (${formatNumber(total)})</button>`
+        : '';
+
+      const badgesHtml = currentChipHtml + tiers.map((m) => {
+        const unlocked = total >= m;
+        const isSel = selectedVal === m;
+        return `<button type="button" class="ms-badge ${unlocked ? 'unlocked' : ''} ${isSel ? 'is-selected' : ''}" data-ms-ex="${ex.id}" data-ms-val="${m}">${unlocked ? '✓ ' : ''}${formatUnit(ex, m, true)}</button>`;
+      }).join('');
+
+      let compareBoxHtml = '';
+      if (selectedVal !== undefined && selectedVal !== null) {
+        const isCurrent = selectedVal === 'current';
+        const repsCount = isCurrent ? total : Number(selectedVal);
+        const isUnlocked = isCurrent || total >= repsCount;
+        compareBoxHtml = `<div class="ms-compare-box">${buildMilestoneCompareHtml(ex, repsCount, isCurrent, isUnlocked)}</div>`;
+      }
 
       return `
         <div class="card" style="--ex-color: ${colors.color}; --ex-soft: ${colors.soft}; --ex-border: ${colors.border}; border-left: 4px solid ${colors.color};">
@@ -1261,9 +1344,19 @@
             <div class="progress-bar-fill" style="width: ${pct}%; background: ${colors.color};"></div>
           </div>
           <div class="milestone-badges">${badgesHtml}</div>
+          ${compareBoxHtml}
         </div>
       `;
     }).join('');
+
+    list.querySelectorAll('[data-ms-ex]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const exId = btn.dataset.msEx;
+        const val = btn.dataset.msVal === 'current' ? 'current' : Number(btn.dataset.msVal);
+        selectedMilestones[exId] = selectedMilestones[exId] === val ? null : val;
+        renderMilestonesView(getDailyMap());
+      });
+    });
   }
 
   // --- Settings & Exercise Manager ---
