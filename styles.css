@@ -671,6 +671,180 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Week Navigation Controls */
+.week-nav-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.week-nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px 4px;
+}
+
+.week-nav-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.week-nav-btn:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.week-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.week-nav-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Weekly Review List */
+.weekly-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wr-card {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  background: var(--surface-elevated);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.wr-card:active {
+  transform: scale(0.99);
+}
+
+.wr-card.is-selected {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.wr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wr-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.wr-range {
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 4px;
+  font-size: 0.78rem;
+}
+
+.wr-status-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.wr-status-hit {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
+}
+
+.wr-status-current {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.wr-status-muted {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.wr-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wr-ex-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-ex-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+}
+
+.wr-ex-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.wr-ex-val {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.wr-ex-pct {
+  min-width: 54px;
+  text-align: right;
+  font-weight: 800;
+}
+
+.wr-ex-pct.is-hit {
+  color: var(--success);
+}
+
+.wr-ex-pct.is-miss {
+  color: var(--text-dim);
+}
+
 .week-day-dot {
   width: 24px;
   height: 24px;

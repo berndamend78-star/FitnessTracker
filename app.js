@@ -158,6 +158,7 @@
   let state = loadState();
   let activeTab = 'today';
   let historyFilter = state.exercises.find((e) => !e.archived)?.id || state.exercises[0]?.id || 'pushups';
+  let selectedWeekOffset = 0; // 0 = current week, -1 = previous week, ...
   let selectedWeekDayKey = null;
   let customModalExerciseId = null;
   let editingExerciseId = null;
@@ -212,6 +213,14 @@
     const diff = day === 0 ? -6 : 1 - day;
     d.setDate(d.getDate() + diff);
     return d;
+  }
+
+  function getISOWeekNumber(date) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
   }
 
   function formatNumber(n) {
@@ -789,11 +798,39 @@
   }
 
   function renderHistoryView(dailyMap) {
-    // 1. Weekly Consistency
-    const { days, activeThisWeek, streakWeeks } = getWeeklyConsistency(dailyMap);
-    document.getElementById('week-consistency-subtitle').textContent = state.pauseMode
-      ? `⏸️ Serie pausiert · ${activeThisWeek} von ${state.weeklyGoalDays} Tagen (Mo–So)`
-      : `${activeThisWeek} von ${state.weeklyGoalDays} aktiven Tagen (Mo–So)`;
+    // 1. Weekly Consistency (supports browsing past weeks via selectedWeekOffset)
+    const { streakWeeks } = getWeeklyConsistency(dailyMap);
+    const today = getEffectiveDate();
+    const todayKey = getTodayKey();
+    const currentMonday = getMondayOfWeek(today);
+    const viewedMonday = addDays(currentMonday, selectedWeekOffset * 7);
+    const viewedSunday = addDays(viewedMonday, 6);
+    const viewedKW = getISOWeekNumber(viewedMonday);
+    const viewedMondayKey = toDateKey(viewedMonday);
+    const dayLabels = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+    const days = [];
+    let activeInViewedWeek = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(viewedMonday, i);
+      const key = toDateKey(d);
+      const active = Boolean(dailyMap[key] && dailyMap[key].total > 0);
+      if (active) activeInViewedWeek++;
+      days.push({
+        label: dayLabels[i],
+        key,
+        active,
+        isToday: key === todayKey
+      });
+    }
+
+    const isViewedPaused = (selectedWeekOffset === 0 && state.pauseMode) || state.pausedWeeks.includes(viewedMondayKey);
+    const rangeLabel = `${formatShortDate(viewedMondayKey)}–${formatShortDate(toDateKey(viewedSunday))}`;
+    document.getElementById('week-nav-label').textContent = `KW ${viewedKW}`;
+    document.getElementById('btn-week-next').disabled = selectedWeekOffset >= 0;
+    document.getElementById('week-consistency-subtitle').textContent = isViewedPaused
+      ? `⏸️ Pausiert · ${activeInViewedWeek}/${state.weeklyGoalDays} Tage (${rangeLabel})`
+      : `${activeInViewedWeek} von ${state.weeklyGoalDays} aktiven Tagen (${rangeLabel})`;
     document.getElementById('weeks-streak-count').textContent = streakWeeks;
 
     const weekRow = document.getElementById('week-days-row');
@@ -843,6 +880,99 @@
     });
     renderSelectedDayDetail();
 
+    // 1b. Weekly Review Card (Last 4–12 weeks goal overview)
+    const reviewList = document.getElementById('weekly-review-list');
+    const visibleExercises = getVisibleExercises();
+
+    // Determine how many weeks back to show (at least 4, up to 12 if older entries exist)
+    let weeksToShow = 4;
+    for (let w = 4; w < 12; w++) {
+      const m = addDays(currentMonday, -w * 7);
+      let hasAny = false;
+      for (let i = 0; i < 7; i++) {
+        if ((dailyMap[toDateKey(addDays(m, i))]?.total || 0) > 0) {
+          hasAny = true;
+          break;
+        }
+      }
+      if (hasAny) weeksToShow = w + 1;
+    }
+
+    const weekCardsHtml = [];
+    for (let w = 0; w < weeksToShow; w++) {
+      const offset = -w;
+      const mon = addDays(currentMonday, offset * 7);
+      const sun = addDays(mon, 6);
+      const monKey = toDateKey(mon);
+      const kw = getISOWeekNumber(mon);
+      const paused = (offset === 0 && state.pauseMode) || state.pausedWeeks.includes(monKey);
+
+      let goalsHit = 0;
+      const exRowsHtml = visibleExercises.map((ex) => {
+        const c = getExColors(ex);
+        if (ex.goalType === 'weekly') {
+          const total = getWeekTotal(dailyMap, ex.id, mon);
+          const pct = Math.round((total / Math.max(ex.goal, 1)) * 100);
+          const hit = total >= ex.goal;
+          if (hit) goalsHit++;
+          return `
+            <div class="wr-ex-row">
+              <span class="wr-ex-name"><span class="wr-ex-dot" style="background: ${c.color};"></span>${escapeHtml(ex.name)}</span>
+              <span class="wr-ex-val">${formatUnit(ex, total, true)} / ${formatUnit(ex, ex.goal, true)}</span>
+              <span class="wr-ex-pct ${hit ? 'is-hit' : 'is-miss'}">${pct}%${hit ? ' ✓' : ''}</span>
+            </div>
+          `;
+        } else {
+          // Daily goal exercise: count days in this week meeting the daily goal
+          let daysHit = 0;
+          for (let i = 0; i < 7; i++) {
+            const val = dailyMap[toDateKey(addDays(mon, i))]?.[ex.id] || 0;
+            if (val >= ex.goal) daysHit++;
+          }
+          const hit = daysHit >= state.weeklyGoalDays;
+          if (hit) goalsHit++;
+          return `
+            <div class="wr-ex-row">
+              <span class="wr-ex-name"><span class="wr-ex-dot" style="background: ${c.color};"></span>${escapeHtml(ex.name)}</span>
+              <span class="wr-ex-val">${daysHit} / ${state.weeklyGoalDays} Tage</span>
+              <span class="wr-ex-pct ${hit ? 'is-hit' : 'is-miss'}">${hit ? '✓' : `${Math.round((daysHit / Math.max(state.weeklyGoalDays, 1)) * 100)}%`}</span>
+            </div>
+          `;
+        }
+      }).join('');
+
+      let statusPillHtml = '';
+      if (offset === 0) {
+        statusPillHtml = `<span class="wr-status-pill wr-status-current">Aktuell</span>`;
+      } else if (paused) {
+        statusPillHtml = `<span class="wr-status-pill wr-status-muted">⏸️ Pausiert</span>`;
+      } else if (visibleExercises.length > 0 && goalsHit === visibleExercises.length) {
+        statusPillHtml = `<span class="wr-status-pill wr-status-hit">✓ Alle Ziele</span>`;
+      } else {
+        statusPillHtml = `<span class="wr-status-pill wr-status-muted">${goalsHit}/${visibleExercises.length} Ziele</span>`;
+      }
+
+      weekCardsHtml.push(`
+        <button type="button" class="wr-card ${selectedWeekOffset === offset ? 'is-selected' : ''}" data-select-week="${offset}">
+          <div class="wr-top">
+            <div class="wr-title">KW ${kw}<span class="wr-range">(${formatShortDate(monKey)} – ${formatShortDate(toDateKey(sun))})</span></div>
+            ${statusPillHtml}
+          </div>
+          <div class="wr-exercises">${exRowsHtml}</div>
+        </button>
+      `);
+    }
+
+    reviewList.innerHTML = weekCardsHtml.join('');
+    reviewList.querySelectorAll('[data-select-week]').forEach((card) => {
+      card.addEventListener('click', () => {
+        selectedWeekOffset = parseInt(card.dataset.selectWeek, 10) || 0;
+        selectedWeekDayKey = null;
+        renderHistoryView(getDailyMap());
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
     // 2. Dynamic Filter Pills (visible exercises + archived exercises with entries)
     const historyExercises = state.exercises.filter((ex) => {
       if (!ex.archived) return true;
@@ -868,7 +998,6 @@
     });
 
     // 3. 14-Day Bar Chart
-    const today = getEffectiveDate();
     const filterEx = getExerciseById(historyFilter) || historyExercises[0];
     if (!filterEx) return;
     const colors = getExColors(filterEx);
@@ -916,9 +1045,7 @@
     const heatmapContainer = document.getElementById('heatmap-container');
     heatmapContainer.style.setProperty('--hm-color', colors.color);
 
-    const currentMonday = getMondayOfWeek(today);
     const startMonday = addDays(currentMonday, -7 * 11);
-    const todayKey = getTodayKey();
     // Reference daily benchmark for heatmap intensity
     const dailyBenchmark = filterEx.goalType === 'weekly'
       ? Math.max(1, Math.round(filterEx.goal / Math.max(state.weeklyGoalDays, 3)))
@@ -1664,6 +1791,18 @@
   function initEvents() {
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Week navigation arrows in Verlauf
+    document.getElementById('btn-week-prev').addEventListener('click', () => {
+      selectedWeekOffset = Math.max(-52, selectedWeekOffset - 1);
+      selectedWeekDayKey = null;
+      renderHistoryView(getDailyMap());
+    });
+    document.getElementById('btn-week-next').addEventListener('click', () => {
+      selectedWeekOffset = Math.min(0, selectedWeekOffset + 1);
+      selectedWeekDayKey = null;
+      renderHistoryView(getDailyMap());
     });
 
     // Custom Reps Modal
