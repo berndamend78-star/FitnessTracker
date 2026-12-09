@@ -160,6 +160,8 @@
     entries: [], // { id, date: 'YYYY-MM-DD', ts: number, exercise: string, reps: number }
     exercises: structuredClone(DEFAULT_EXERCISES),
     weeklyGoalDays: 5,
+    bodyWeightKg: 77,
+    bodyHeightCm: 178,
     autoLevelUp: true,
     levelUpDays: 5,
     dayCutoffHour: 0,
@@ -1138,6 +1140,36 @@
     }).join('');
   }
 
+  function getComparisonMetrics(exId) {
+    const weightKg = Math.min(250, Math.max(20, Number(state.bodyWeightKg) || 77));
+    const heightCm = Math.min(230, Math.max(100, Number(state.bodyHeightCm) || 178));
+
+    if (exId === 'pushups') {
+      const kgPerRep = Math.round(weightKg * 0.65);
+      return {
+        factor: kgPerRep,
+        subtitle: `${kgPerRep} kg pro Liegestütz (65 % von ${weightKg} kg)`
+      };
+    }
+    if (exId === 'pullups') {
+      const mPerRep = +((heightCm / 100) * 0.28).toFixed(2);
+      return {
+        factor: mPerRep,
+        subtitle: `${mPerRep.toLocaleString('de-DE')} m Hub pro Klimmzug (bei ${heightCm} cm)`
+      };
+    }
+    if (exId === 'squats') {
+      // Squat vertical travel (~30% of height) divided by standard 18 cm stair step
+      const depthCm = Math.round(heightCm * 0.3);
+      const stepsPerRep = +(depthCm / 18).toFixed(1);
+      return {
+        factor: stepsPerRep,
+        subtitle: `${stepsPerRep.toLocaleString('de-DE')} Stufen pro Kniebeuge (~${depthCm} cm Tiefe)`
+      };
+    }
+    return { factor: 1, subtitle: '' };
+  }
+
   function renderMilestonesView(dailyMap) {
     const totals = {};
     for (const ex of state.exercises) {
@@ -1150,8 +1182,10 @@
 
     comparisonsEl.innerHTML = compExercises.map((ex) => {
       const cfg = COMPARISONS[ex.id];
+      const metrics = getComparisonMetrics(ex.id);
       const colors = getExColors(ex);
-      const currentVal = +(totals[ex.id] * cfg.factor).toFixed(1);
+      const rawVal = totals[ex.id] * metrics.factor;
+      const currentVal = ex.id === 'pullups' ? +rawVal.toFixed(1) : Math.round(rawVal);
       const lastLandmark = cfg.landmarks[cfg.landmarks.length - 1];
       const nextLandmark = cfg.landmarks.find((l) => currentVal < l.value) || lastLandmark;
       const reachedLandmarks = cfg.landmarks.filter((l) => l.value <= currentVal);
@@ -1161,7 +1195,9 @@
         ? 100
         : Math.min(100, Math.round(((currentVal - prevVal) / (nextLandmark.value - prevVal)) * 100));
 
-      const remaining = +(nextLandmark.value - currentVal).toFixed(1);
+      const remaining = ex.id === 'pullups'
+        ? +(nextLandmark.value - currentVal).toFixed(1)
+        : Math.max(0, Math.round(nextLandmark.value - currentVal));
       const nextText = currentVal >= lastLandmark.value
         ? cfg.maxReachedText
         : `Nächstes Ziel: <strong>${nextLandmark.icon} ${nextLandmark.name}</strong> (${cfg.formatValue(nextLandmark.value)}) · noch ${cfg.formatValue(remaining)}`;
@@ -1184,7 +1220,7 @@
           <div class="card-header-row">
             <div>
               <h2 class="card-title">${cfg.emoji} ${cfg.title}</h2>
-              <p class="card-subtitle">${cfg.subtitle} · <strong>${unlockedCount}/${cfg.landmarks.length}</strong> Badges</p>
+              <p class="card-subtitle">${metrics.subtitle} · <strong>${unlockedCount}/${cfg.landmarks.length}</strong> Badges</p>
             </div>
             <span class="altitude-value" style="color: ${colors.color};">${cfg.formatValue(currentVal)}</span>
           </div>
@@ -1363,6 +1399,8 @@
 
     document.getElementById('select-day-cutoff').value = String(state.dayCutoffHour || 0);
     document.getElementById('toggle-pause-mode').checked = Boolean(state.pauseMode);
+    document.getElementById('input-body-weight').value = state.bodyWeightKg || 77;
+    document.getElementById('input-body-height').value = state.bodyHeightCm || 178;
     document.getElementById('toggle-vibration').checked = Boolean(state.vibration);
 
     updateThemeButton();
@@ -1945,6 +1983,8 @@
       state.levelUpDays = Math.min(30, Math.max(2, parseInt(document.getElementById('input-levelup-days').value, 10) || 5));
       state.dayCutoffHour = parseInt(document.getElementById('select-day-cutoff').value, 10) || 0;
       state.pauseMode = document.getElementById('toggle-pause-mode').checked;
+      state.bodyWeightKg = Math.min(250, Math.max(20, parseInt(document.getElementById('input-body-weight').value, 10) || 77));
+      state.bodyHeightCm = Math.min(230, Math.max(100, parseInt(document.getElementById('input-body-height').value, 10) || 178));
       state.vibration = document.getElementById('toggle-vibration').checked;
 
       if (state.pauseMode) {
