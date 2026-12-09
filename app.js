@@ -115,20 +115,20 @@
       subtitle: '0,5 m pro Klimmzug erklommen',
       factor: 0.5,
       formatValue: (m) => `${Number(m.toFixed(1)).toLocaleString('de-DE')} m`,
-      maxReachedText: '🏆 Du hast die Zugspitze (2.962 m) erklommen!',
+      maxReachedText: '🏆 Du hast den Mount Everest (8.849 m) erklommen!',
       landmarks: [
-        { name: 'Hausdach', icon: '🏠', value: 12 },
         { name: 'Brandenburger Tor', icon: '🏛️', value: 26 },
-        { name: 'Turm von Pisa', icon: '🗼', value: 56 },
         { name: 'Freiheitsstatue', icon: '🗽', value: 93 },
         { name: 'Kölner Dom', icon: '⛪', value: 157 },
         { name: 'Eiffelturm', icon: '🗼', value: 330 },
-        { name: 'Empire State', icon: '🏙️', value: 443 },
         { name: 'Burj Khalifa', icon: '🏢', value: 828 },
         { name: 'Brocken', icon: '⛰️', value: 1141 },
-        { name: 'Feldberg', icon: '🌲', value: 1493 },
-        { name: 'Nebelhorn', icon: '🚠', value: 2224 },
-        { name: 'Zugspitze', icon: '🏔️', value: 2962 }
+        { name: 'Zugspitze', icon: '🏔️', value: 2962 },
+        { name: 'Mount Fuji', icon: '🗻', value: 3776 },
+        { name: 'Mont Blanc', icon: '🏔️', value: 4808 },
+        { name: 'Kilimandscharo', icon: '🌋', value: 5895 },
+        { name: 'Aconcagua', icon: '⛰️', value: 6961 },
+        { name: 'Mount Everest', icon: '🏔️', value: 8849 }
       ]
     },
     squats: {
