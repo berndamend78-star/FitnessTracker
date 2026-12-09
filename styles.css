@@ -1159,6 +1159,16 @@ html, body {
   border-color: color-mix(in srgb, var(--ex-color) 45%, transparent);
 }
 
+.landmark-badge {
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+.landmark-badge.unlocked {
+  background: var(--ex-color);
+  color: #ffffff;
+  border-color: var(--ex-color);
+}
+
 /* Bottom Navigation */
 .bottom-nav {
   position: fixed;

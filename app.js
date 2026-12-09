@@ -1137,6 +1137,11 @@
         ? cfg.maxReachedText
         : `Nächstes Ziel: <strong>${nextLandmark.name}</strong> (${cfg.formatValue(nextLandmark.value)}) · noch ${cfg.formatValue(remaining)}`;
 
+      const landmarkBadgesHtml = cfg.landmarks.map((l) => {
+        const unlocked = currentVal >= l.value;
+        return `<span class="ms-badge landmark-badge ${unlocked ? 'unlocked' : ''}" title="${cfg.formatValue(l.value)}">${unlocked ? '✓ ' : ''}${l.name}</span>`;
+      }).join('');
+
       return `
         <div class="card" style="--ex-color: ${colors.color}; --ex-soft: ${colors.soft}; --ex-border: ${colors.border}; background: ${colors.soft}; border: 1.5px solid ${colors.border}; border-left: 5px solid ${colors.color};">
           <div class="card-header-row">
@@ -1150,6 +1155,7 @@
             <div class="progress-bar-fill" style="width: ${pct}%; background: ${colors.color};"></div>
           </div>
           <div class="altitude-next">${nextText}</div>
+          <div class="milestone-badges">${landmarkBadgesHtml}</div>
         </div>
       `;
     }).join('');
