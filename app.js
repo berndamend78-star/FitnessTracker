@@ -93,20 +93,20 @@
       formatValue: (kg) => kg >= 1000
         ? `${(kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} t`
         : `${formatNumber(kg)} kg`,
-      maxReachedText: '🏆 Du hast das Gewicht des gesamten Eiffelturms weggedrückt!',
+      maxReachedText: '🏆 Du hast ein ganzes Fährschiff (1.000 t) weggedrückt!',
       landmarks: [
         { name: 'Kleinwagen', icon: '🚗', value: 1500 },
         { name: 'Elefant', icon: '🐘', value: 5000 },
         { name: 'Linienbus', icon: '🚌', value: 12000 },
         { name: 'Feuerwehr', icon: '🚒', value: 25000 },
-        { name: 'Kampfpanzer', icon: '🛡️', value: 60000 },
+        { name: 'Sattelzug', icon: '🚛', value: 40000 },
+        { name: 'Kampfpanzer', icon: '🛡️', value: 65000 },
+        { name: 'ICE-Triebkopf', icon: '🚆', value: 100000 },
         { name: 'Blauwal', icon: '🐋', value: 150000 },
         { name: 'Güterzug-Lok', icon: '🚂', value: 250000 },
         { name: 'ISS Station', icon: '🛰️', value: 420000 },
         { name: 'Airbus A380', icon: '✈️', value: 560000 },
-        { name: 'Fährschiff', icon: '🛳️', value: 1000000 },
-        { name: 'Saturn-V-Rakete', icon: '🚀', value: 3000000 },
-        { name: 'Eiffelturm', icon: '🗼', value: 7300000 }
+        { name: 'Fährschiff', icon: '🛳️', value: 1000000 }
       ]
     },
     pullups: {
@@ -115,7 +115,7 @@
       subtitle: '0,5 m pro Klimmzug erklommen',
       factor: 0.5,
       formatValue: (m) => `${Number(m.toFixed(1)).toLocaleString('de-DE')} m`,
-      maxReachedText: '🏆 Du hast den Mount Everest erklommen!',
+      maxReachedText: '🏆 Du hast die Zugspitze (2.962 m) erklommen!',
       landmarks: [
         { name: 'Hausdach', icon: '🏠', value: 12 },
         { name: 'Brandenburger Tor', icon: '🏛️', value: 26 },
@@ -126,9 +126,9 @@
         { name: 'Empire State', icon: '🏙️', value: 443 },
         { name: 'Burj Khalifa', icon: '🏢', value: 828 },
         { name: 'Brocken', icon: '⛰️', value: 1141 },
-        { name: 'Zugspitze', icon: '🏔️', value: 2962 },
-        { name: 'Mont Blanc', icon: '🗻', value: 4808 },
-        { name: 'Mount Everest', icon: '🏔️', value: 8849 }
+        { name: 'Feldberg', icon: '🌲', value: 1493 },
+        { name: 'Nebelhorn', icon: '🚠', value: 2224 },
+        { name: 'Zugspitze', icon: '🏔️', value: 2962 }
       ]
     },
     squats: {
@@ -140,7 +140,6 @@
       maxReachedText: '🏆 Du hast den Mount Everest in Stufen bezwungen!',
       landmarks: [
         { name: 'Leuchtturm', icon: '🚨', value: 150 },
-        { name: 'Statue-Krone', icon: '🗽', value: 354 },
         { name: 'Kölner Dom', icon: '⛪', value: 533 },
         { name: 'Fernsehturm', icon: '📡', value: 986 },
         { name: 'Eiffelturm', icon: '🗼', value: 1665 },
@@ -150,7 +149,8 @@
         { name: 'Niesen-Treppe', icon: '🪜', value: 11674 },
         { name: 'Zugspitze', icon: '🏔️', value: 16500 },
         { name: 'Chin. Mauer', icon: '🧱', value: 25000 },
-        { name: 'Mount Everest', icon: '🗻', value: 50000 }
+        { name: 'Mont Blanc', icon: '🗻', value: 35000 },
+        { name: 'Mount Everest', icon: '🏔️', value: 50000 }
       ]
     }
   };
