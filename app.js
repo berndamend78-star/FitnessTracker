@@ -93,15 +93,21 @@
       formatValue: (kg) => kg >= 1000
         ? `${(kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} t`
         : `${formatNumber(kg)} kg`,
-      maxReachedText: '🏆 Du hast einen Airbus A380 weggedrückt!',
+      maxReachedText: '🏆 Du hast eine Saturn-V-Rakete weggedrückt!',
       landmarks: [
-        { name: 'Konzertflügel', value: 500 },
-        { name: 'Kleinwagen', value: 1500 },
-        { name: 'Afrikanischer Elefant', value: 5000 },
-        { name: 'Linienbus', value: 12000 },
-        { name: 'Kampfpanzer', value: 60000 },
-        { name: 'Blauwal', value: 150000 },
-        { name: 'Airbus A380', value: 500000 }
+        { name: 'Grizzlybär', icon: '🐻', value: 250 },
+        { name: 'Konzertflügel', icon: '🎹', value: 500 },
+        { name: 'Pferd', icon: '🐎', value: 750 },
+        { name: 'Kleinwagen', icon: '🚗', value: 1500 },
+        { name: 'Nilpferd', icon: '🦛', value: 3000 },
+        { name: 'Elefant', icon: '🐘', value: 5000 },
+        { name: 'T-Rex', icon: '🦖', value: 8000 },
+        { name: 'Linienbus', icon: '🚌', value: 12000 },
+        { name: 'Feuerwehr', icon: '🚒', value: 25000 },
+        { name: 'Kampfpanzer', icon: '🛡️', value: 60000 },
+        { name: 'Blauwal', icon: '🐋', value: 150000 },
+        { name: 'Airbus A380', icon: '✈️', value: 500000 },
+        { name: 'Saturn-V-Rakete', icon: '🚀', value: 3000000 }
       ]
     },
     pullups: {
@@ -112,13 +118,18 @@
       formatValue: (m) => `${Number(m.toFixed(1)).toLocaleString('de-DE')} m`,
       maxReachedText: '🏆 Du hast den Mount Everest erklommen!',
       landmarks: [
-        { name: 'Brandenburger Tor', value: 26 },
-        { name: 'Freiheitsstatue', value: 93 },
-        { name: 'Kölner Dom', value: 157 },
-        { name: 'Eiffelturm', value: 330 },
-        { name: 'Burj Khalifa', value: 828 },
-        { name: 'Zugspitze', value: 2962 },
-        { name: 'Mount Everest', value: 8849 }
+        { name: 'Giraffe', icon: '🦒', value: 5 },
+        { name: 'Hausdach', icon: '🏠', value: 12 },
+        { name: 'Brandenburger Tor', icon: '🏛️', value: 26 },
+        { name: 'Turm von Pisa', icon: '🗼', value: 56 },
+        { name: 'Freiheitsstatue', icon: '🗽', value: 93 },
+        { name: 'Kölner Dom', icon: '⛪', value: 157 },
+        { name: 'Eiffelturm', icon: '🗼', value: 330 },
+        { name: 'Empire State', icon: '🏙️', value: 443 },
+        { name: 'Burj Khalifa', icon: '🏢', value: 828 },
+        { name: 'Brocken', icon: '⛰️', value: 1141 },
+        { name: 'Zugspitze', icon: '🏔️', value: 2962 },
+        { name: 'Mount Everest', icon: '🗻', value: 8849 }
       ]
     },
     squats: {
@@ -129,12 +140,18 @@
       formatValue: (steps) => `${formatNumber(steps)} Stufen`,
       maxReachedText: '🏆 Du hast den Mount Everest in Stufen bezwungen!',
       landmarks: [
-        { name: 'Leuchtturm', value: 150 },
-        { name: 'Kölner Dom-Turm', value: 533 },
-        { name: 'Eiffelturm zu Fuß', value: 1665 },
-        { name: 'Burj Khalifa', value: 2909 },
-        { name: 'Niesen-Treppe (Weltrekord)', value: 11674 },
-        { name: 'Mount Everest in Stufen', value: 50000 }
+        { name: 'Altbau 4. Stock', icon: '🏡', value: 75 },
+        { name: 'Leuchtturm', icon: '🚨', value: 150 },
+        { name: 'Statue-Krone', icon: '🗽', value: 354 },
+        { name: 'Kölner Dom', icon: '⛪', value: 533 },
+        { name: 'Fernsehturm', icon: '📡', value: 986 },
+        { name: 'Empire State', icon: '🏙️', value: 1576 },
+        { name: 'Eiffelturm', icon: '🗼', value: 1665 },
+        { name: 'Burj Khalifa', icon: '🏢', value: 2909 },
+        { name: 'Taipei 101', icon: '🏯', value: 4000 },
+        { name: 'Niesen-Treppe', icon: '⛰️', value: 11674 },
+        { name: 'Chin. Mauer', icon: '🧱', value: 25000 },
+        { name: 'Mount Everest', icon: '🗻', value: 50000 }
       ]
     }
   };
@@ -1147,11 +1164,19 @@
       const remaining = +(nextLandmark.value - currentVal).toFixed(1);
       const nextText = currentVal >= lastLandmark.value
         ? cfg.maxReachedText
-        : `Nächstes Ziel: <strong>${nextLandmark.name}</strong> (${cfg.formatValue(nextLandmark.value)}) · noch ${cfg.formatValue(remaining)}`;
+        : `Nächstes Ziel: <strong>${nextLandmark.icon} ${nextLandmark.name}</strong> (${cfg.formatValue(nextLandmark.value)}) · noch ${cfg.formatValue(remaining)}`;
 
+      const unlockedCount = reachedLandmarks.length;
       const landmarkBadgesHtml = cfg.landmarks.map((l) => {
         const unlocked = currentVal >= l.value;
-        return `<span class="ms-badge landmark-badge ${unlocked ? 'unlocked' : ''}" title="${cfg.formatValue(l.value)}">${unlocked ? '✓ ' : ''}${l.name}</span>`;
+        return `
+          <div class="trophy-badge ${unlocked ? 'unlocked' : 'locked'}" title="${l.name} (${cfg.formatValue(l.value)})">
+            ${unlocked ? '<span class="trophy-check">✓</span>' : ''}
+            <span class="trophy-icon">${l.icon}</span>
+            <span class="trophy-name">${l.name}</span>
+            <span class="trophy-val">${cfg.formatValue(l.value)}</span>
+          </div>
+        `;
       }).join('');
 
       return `
@@ -1159,7 +1184,7 @@
           <div class="card-header-row">
             <div>
               <h2 class="card-title">${cfg.emoji} ${cfg.title}</h2>
-              <p class="card-subtitle">${cfg.subtitle}</p>
+              <p class="card-subtitle">${cfg.subtitle} · <strong>${unlockedCount}/${cfg.landmarks.length}</strong> Badges</p>
             </div>
             <span class="altitude-value" style="color: ${colors.color};">${cfg.formatValue(currentVal)}</span>
           </div>
@@ -1167,7 +1192,7 @@
             <div class="progress-bar-fill" style="width: ${pct}%; background: ${colors.color};"></div>
           </div>
           <div class="altitude-next">${nextText}</div>
-          <div class="milestone-badges">${landmarkBadgesHtml}</div>
+          <div class="trophy-grid">${landmarkBadgesHtml}</div>
         </div>
       `;
     }).join('');

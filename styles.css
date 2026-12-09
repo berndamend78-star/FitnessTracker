@@ -1169,6 +1169,77 @@ html, body {
   border-color: var(--ex-color);
 }
 
+/* Visual Trophy Badge Grid */
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.trophy-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 9px 6px 8px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  transition: transform 0.15s ease;
+}
+
+.trophy-badge.unlocked {
+  background: var(--surface);
+  border-color: var(--ex-color);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ex-color) 16%, transparent);
+}
+
+.trophy-badge.locked {
+  opacity: 0.52;
+}
+
+.trophy-badge.locked .trophy-icon {
+  filter: grayscale(1);
+}
+
+.trophy-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ex-color);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trophy-icon {
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.trophy-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.trophy-val {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Bottom Navigation */
 .bottom-nav {
   position: fixed;

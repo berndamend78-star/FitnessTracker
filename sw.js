@@ -1,4 +1,4 @@
-const CACHE_NAME = 'repflow-v18';
+const CACHE_NAME = 'repflow-v19';
 const ASSETS = [
   './',
   './index.html',
