@@ -426,6 +426,22 @@
     return { bestDay, bestDayBeforeToday, maxSet, total };
   }
 
+  function didWeekMeetGoals(dailyMap, mondayDate) {
+    const visible = getVisibleExercises();
+    if (visible.length === 0) return false;
+    return visible.every((ex) => {
+      if (ex.goalType === 'weekly') {
+        return getWeekTotal(dailyMap, ex.id, mondayDate) >= ex.goal;
+      }
+      // Daily goal exercise: at least 5 days meeting daily goal
+      let daysHit = 0;
+      for (let i = 0; i < 7; i++) {
+        if ((dailyMap[toDateKey(addDays(mondayDate, i))]?.[ex.id] || 0) >= ex.goal) daysHit++;
+      }
+      return daysHit >= 5;
+    });
+  }
+
   function getWeeklyConsistency(dailyMap) {
     const today = getEffectiveDate();
     const monday = getMondayOfWeek(today);
@@ -447,17 +463,13 @@
       });
     }
 
-    let streakWeeks = activeThisWeek >= state.weeklyGoalDays ? 1 : 0;
+    // Weekly streak = consecutive weeks where all visible exercise goals were reached (paused weeks don't break it)
+    let streakWeeks = didWeekMeetGoals(dailyMap, monday) ? 1 : 0;
     let checkMonday = addDays(monday, -7);
 
     for (let w = 0; w < 52; w++) {
       const weekKey = toDateKey(checkMonday);
-      let count = 0;
-      for (let i = 0; i < 7; i++) {
-        const key = toDateKey(addDays(checkMonday, i));
-        if (dailyMap[key] && dailyMap[key].total > 0) count++;
-      }
-      if (count >= state.weeklyGoalDays) {
+      if (didWeekMeetGoals(dailyMap, checkMonday)) {
         streakWeeks++;
         checkMonday = addDays(checkMonday, -7);
       } else if (state.pausedWeeks.includes(weekKey)) {
@@ -829,8 +841,8 @@
     document.getElementById('week-nav-label').textContent = `KW ${viewedKW}`;
     document.getElementById('btn-week-next').disabled = selectedWeekOffset >= 0;
     document.getElementById('week-consistency-subtitle').textContent = isViewedPaused
-      ? `⏸️ Pausiert · ${activeInViewedWeek}/${state.weeklyGoalDays} Tage (${rangeLabel})`
-      : `${activeInViewedWeek} von ${state.weeklyGoalDays} aktiven Tagen (${rangeLabel})`;
+      ? `⏸️ Pausiert · ${activeInViewedWeek} ${activeInViewedWeek === 1 ? 'aktiver Tag' : 'aktive Tage'} (${rangeLabel})`
+      : `${activeInViewedWeek} ${activeInViewedWeek === 1 ? 'aktiver Tag' : 'aktive Tage'} (${rangeLabel})`;
     document.getElementById('weeks-streak-count').textContent = streakWeeks;
 
     const weekRow = document.getElementById('week-days-row');
@@ -929,13 +941,13 @@
             const val = dailyMap[toDateKey(addDays(mon, i))]?.[ex.id] || 0;
             if (val >= ex.goal) daysHit++;
           }
-          const hit = daysHit >= state.weeklyGoalDays;
+          const hit = daysHit >= 5;
           if (hit) goalsHit++;
           return `
             <div class="wr-ex-row">
               <span class="wr-ex-name"><span class="wr-ex-dot" style="background: ${c.color};"></span>${escapeHtml(ex.name)}</span>
-              <span class="wr-ex-val">${daysHit} / ${state.weeklyGoalDays} Tage</span>
-              <span class="wr-ex-pct ${hit ? 'is-hit' : 'is-miss'}">${hit ? '✓' : `${Math.round((daysHit / Math.max(state.weeklyGoalDays, 1)) * 100)}%`}</span>
+              <span class="wr-ex-val">${daysHit} / 7 Tage</span>
+              <span class="wr-ex-pct ${hit ? 'is-hit' : 'is-miss'}">${hit ? '✓' : `${daysHit}×`}</span>
             </div>
           `;
         }
@@ -1320,7 +1332,6 @@
 
   function openSettingsModal() {
     renderSettingsExercisesList();
-    document.getElementById('goal-weekly-days').value = state.weeklyGoalDays;
     document.getElementById('toggle-auto-levelup').checked = Boolean(state.autoLevelUp);
     document.getElementById('input-levelup-days').value = state.levelUpDays || 5;
     updateLevelUpDaysRow();
@@ -1905,7 +1916,6 @@
     document.getElementById('toggle-auto-levelup').addEventListener('change', updateLevelUpDaysRow);
 
     document.getElementById('btn-save-settings').addEventListener('click', () => {
-      state.weeklyGoalDays = Math.min(7, Math.max(1, parseInt(document.getElementById('goal-weekly-days').value, 10) || 5));
       state.autoLevelUp = document.getElementById('toggle-auto-levelup').checked;
       state.levelUpDays = Math.min(30, Math.max(2, parseInt(document.getElementById('input-levelup-days').value, 10) || 5));
       state.dayCutoffHour = parseInt(document.getElementById('select-day-cutoff').value, 10) || 0;
