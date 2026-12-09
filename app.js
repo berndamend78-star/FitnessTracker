@@ -93,21 +93,20 @@
       formatValue: (kg) => kg >= 1000
         ? `${(kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} t`
         : `${formatNumber(kg)} kg`,
-      maxReachedText: '🏆 Du hast eine Saturn-V-Rakete weggedrückt!',
+      maxReachedText: '🏆 Du hast das Gewicht des gesamten Eiffelturms weggedrückt!',
       landmarks: [
-        { name: 'Grizzlybär', icon: '🐻', value: 250 },
-        { name: 'Konzertflügel', icon: '🎹', value: 500 },
-        { name: 'Pferd', icon: '🐎', value: 750 },
         { name: 'Kleinwagen', icon: '🚗', value: 1500 },
-        { name: 'Nilpferd', icon: '🦛', value: 3000 },
         { name: 'Elefant', icon: '🐘', value: 5000 },
-        { name: 'T-Rex', icon: '🦖', value: 8000 },
         { name: 'Linienbus', icon: '🚌', value: 12000 },
         { name: 'Feuerwehr', icon: '🚒', value: 25000 },
         { name: 'Kampfpanzer', icon: '🛡️', value: 60000 },
         { name: 'Blauwal', icon: '🐋', value: 150000 },
-        { name: 'Airbus A380', icon: '✈️', value: 500000 },
-        { name: 'Saturn-V-Rakete', icon: '🚀', value: 3000000 }
+        { name: 'Güterzug-Lok', icon: '🚂', value: 250000 },
+        { name: 'ISS Station', icon: '🛰️', value: 420000 },
+        { name: 'Airbus A380', icon: '✈️', value: 560000 },
+        { name: 'Fährschiff', icon: '🛳️', value: 1000000 },
+        { name: 'Saturn-V-Rakete', icon: '🚀', value: 3000000 },
+        { name: 'Eiffelturm', icon: '🗼', value: 7300000 }
       ]
     },
     pullups: {
@@ -118,7 +117,6 @@
       formatValue: (m) => `${Number(m.toFixed(1)).toLocaleString('de-DE')} m`,
       maxReachedText: '🏆 Du hast den Mount Everest erklommen!',
       landmarks: [
-        { name: 'Giraffe', icon: '🦒', value: 5 },
         { name: 'Hausdach', icon: '🏠', value: 12 },
         { name: 'Brandenburger Tor', icon: '🏛️', value: 26 },
         { name: 'Turm von Pisa', icon: '🗼', value: 56 },
@@ -129,7 +127,8 @@
         { name: 'Burj Khalifa', icon: '🏢', value: 828 },
         { name: 'Brocken', icon: '⛰️', value: 1141 },
         { name: 'Zugspitze', icon: '🏔️', value: 2962 },
-        { name: 'Mount Everest', icon: '🗻', value: 8849 }
+        { name: 'Mont Blanc', icon: '🗻', value: 4808 },
+        { name: 'Mount Everest', icon: '🏔️', value: 8849 }
       ]
     },
     squats: {
@@ -140,16 +139,16 @@
       formatValue: (steps) => `${formatNumber(steps)} Stufen`,
       maxReachedText: '🏆 Du hast den Mount Everest in Stufen bezwungen!',
       landmarks: [
-        { name: 'Altbau 4. Stock', icon: '🏡', value: 75 },
         { name: 'Leuchtturm', icon: '🚨', value: 150 },
         { name: 'Statue-Krone', icon: '🗽', value: 354 },
         { name: 'Kölner Dom', icon: '⛪', value: 533 },
         { name: 'Fernsehturm', icon: '📡', value: 986 },
-        { name: 'Empire State', icon: '🏙️', value: 1576 },
         { name: 'Eiffelturm', icon: '🗼', value: 1665 },
         { name: 'Burj Khalifa', icon: '🏢', value: 2909 },
         { name: 'Taipei 101', icon: '🏯', value: 4000 },
-        { name: 'Niesen-Treppe', icon: '⛰️', value: 11674 },
+        { name: 'Brocken', icon: '⛰️', value: 6300 },
+        { name: 'Niesen-Treppe', icon: '🪜', value: 11674 },
+        { name: 'Zugspitze', icon: '🏔️', value: 16500 },
         { name: 'Chin. Mauer', icon: '🧱', value: 25000 },
         { name: 'Mount Everest', icon: '🗻', value: 50000 }
       ]
