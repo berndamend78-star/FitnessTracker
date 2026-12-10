@@ -57,7 +57,6 @@
       goalType: 'weekly',
       goal: 150,
       quickAdds: [8, 10, 12, 15],
-      milestones: [50, 100, 250, 500, 1000, 2500, 5000, 10000],
       archived: false
     },
     {
@@ -68,7 +67,6 @@
       goalType: 'weekly',
       goal: 50,
       quickAdds: [1, 2, 3, 5],
-      milestones: [25, 50, 100, 250, 500, 1000, 2500, 5000],
       archived: false
     },
     {
@@ -79,7 +77,6 @@
       goalType: 'weekly',
       goal: 200,
       quickAdds: [5, 10, 15, 20],
-      milestones: [100, 250, 500, 1000, 2500, 5000, 10000, 25000],
       archived: false
     }
   ];
@@ -343,10 +340,34 @@
     return BUILTIN_ICONS[ex.id] || BUILTIN_ICONS.custom;
   }
 
-  function getExMilestones(ex) {
-    if (Array.isArray(ex.milestones) && ex.milestones.length) return ex.milestones;
-    if (ex.unit === 'sec') return [300, 600, 1800, 3600, 7200, 18000, 36000];
-    return [50, 100, 250, 500, 1000, 2500, 5000, 10000];
+  function buildLinearMilestones(starters, startLinear, step, maxBase, currentTotal = 0) {
+    const list = [...starters];
+    const targetMax = Math.max(maxBase, currentTotal + step * 2);
+    for (let v = startLinear; v <= targetMax; v += step) {
+      list.push(v);
+    }
+    return list;
+  }
+
+  function getExMilestones(ex, currentTotal = 0) {
+    if (ex.unit === 'sec') {
+      // Quick wins up to 30m, then steady 30-min (1.800s) steps up to 10h+
+      return buildLinearMilestones([300, 600, 1200], 1800, 1800, 36000, currentTotal);
+    }
+    if (ex.id === 'pullups') {
+      // Quick wins up to 500, then constant 500-rep steps all the way to 10.000+
+      return buildLinearMilestones([50, 100, 250, 500], 1000, 500, 10000, currentTotal);
+    }
+    if (ex.id === 'squats') {
+      // Quick wins up to 1.500, then constant 1.000-rep steps all the way to 25.000+
+      return buildLinearMilestones([100, 250, 500, 1000, 1500], 2000, 1000, 25000, currentTotal);
+    }
+    if (ex.id === 'pushups') {
+      // Quick wins up to 1.500, then constant 1.000-rep steps all the way to 20.000+
+      return buildLinearMilestones([100, 250, 500, 1000, 1500], 2000, 1000, 20000, currentTotal);
+    }
+    // Custom rep exercises: steady 1.000-rep steps up to 15.000+
+    return buildLinearMilestones([100, 250, 500, 1000, 1500], 2000, 1000, 15000, currentTotal);
   }
 
   function getSuggestedLevelUpStep(ex) {
@@ -661,7 +682,7 @@
 
     const hitDailyPR = prevRecords.bestDayBeforeToday > 0 && prevTodayReps <= prevRecords.bestDayBeforeToday && newTodayReps > prevRecords.bestDayBeforeToday;
     const hitMaxSet = prevRecords.maxSet > 0 && num > prevRecords.maxSet;
-    const milestones = getExMilestones(ex);
+    const milestones = getExMilestones(ex, newTotal);
     const unlockedMilestone = milestones.find((m) => prevRecords.total < m && newTotal >= m);
 
     renderAll();
@@ -1305,9 +1326,13 @@
     list.innerHTML = milestoneExercises.map((ex) => {
       const colors = getExColors(ex);
       const total = totals[ex.id] || 0;
-      const tiers = getExMilestones(ex);
+      const tiers = getExMilestones(ex, total);
       const nextMs = tiers.find((m) => total < m) || tiers[tiers.length - 1];
-      const pct = Math.min(100, Math.round((total / nextMs) * 100));
+      const prevMs = [...tiers].reverse().find((m) => m <= total) || 0;
+      const stagePct = total >= nextMs
+        ? 100
+        : Math.min(100, Math.round(((total - prevMs) / Math.max(1, nextMs - prevMs)) * 100));
+      const remainingToNext = Math.max(0, nextMs - total);
       const selectedVal = selectedMilestones[ex.id];
       const hasCompare = Boolean(COMPARISONS[ex.id]);
 
@@ -1336,12 +1361,12 @@
               <div class="ex-icon-badge" style="width: 34px; height: 34px;">${getExIcon(ex)}</div>
               <div>
                 <div class="card-title">${escapeHtml(ex.name)}</div>
-                <div class="card-subtitle">${formatNumber(total)} / ${formatNumber(nextMs)} ${unitLabel(ex)} (${pct}%)</div>
+                <div class="card-subtitle">${formatNumber(total)} / ${formatNumber(nextMs)} ${unitLabel(ex)} · noch ${formatNumber(remainingToNext)}</div>
               </div>
             </div>
           </div>
           <div class="progress-bar-bg">
-            <div class="progress-bar-fill" style="width: ${pct}%; background: ${colors.color};"></div>
+            <div class="progress-bar-fill" style="width: ${stagePct}%; background: ${colors.color};"></div>
           </div>
           <div class="milestone-badges">${badgesHtml}</div>
           ${compareBoxHtml}
